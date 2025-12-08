@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-    <head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>厦信薪火项目 - 厦信院友公益就业帮扶计划</title>
@@ -77,8 +77,8 @@
         
         /* 直播中脉冲动画 */
         @keyframes pulseLive {
-            0%, 100% { background-color: rgba(245, 63, 63, 0.1); color: #F53F3F; }
-            50% { background-color: rgba(245, 63, 63, 0.2); color: #E02020; }
+            0%, 100% { background-color: rgba(22, 93, 255, 0.1); color: #165DFF; }
+            50% { background-color: rgba(22, 93, 255, 0.2); color: #0E4BD8; }
         }
         .tag-live {
             animation: pulseLive 1.5s infinite;
@@ -87,10 +87,194 @@
         /* 头像加载过渡效果 */
         .avatar-circle {
             transition: all 300ms ease-in-out;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
         }
         .avatar-circle:hover {
             transform: scale(1.05);
             box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.2);
+        }
+
+        /* 走马灯核心样式 - 优化卡片尺寸 */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px; /* 加宽容器 */
+            margin: 0 auto;
+            overflow: visible; /* 允许卡片悬空 */
+            padding: 40px 0 60px;
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            overflow: visible; /* 改为visible确保预览卡片显示 */
+            height: auto; /* 改为auto，由卡片高度决定 */
+            min-height: 50vh;
+            max-height: 50vh; /* 基础高度：视口80% */
+            display: flex;
+            align-items: center; /* 垂直居中 */
+            justify-content: center; /* 水平居中 */
+        }
+
+        .carousel-list {
+            display: flex;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* 双重居中 */
+            transition: transform 0.5s ease-out;
+            height: 100%;
+            gap: 20px;
+        }
+
+        /* 卡片宽度：占容器主体 */
+        .carousel-item {
+            flex: 0 0 calc(100%);
+            max-width: calc(100%);
+            height: 100%;
+            transform: scale(0.8); /* 默认缩小 */
+            transition: all 0.5s ease-out;
+            opacity: 0.8;
+            pointer-events: none;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid transparent; /* 透明边框占位 */
+            margin: 0;
+        }
+
+        /* 选中的卡片样式 - 强制居中 */
+        .carousel-item.active {
+            transform: scale(1) translate(0, 0); /* 取消偏移，强制居中 */
+            opacity: 1;
+            pointer-events: auto;
+            border-color: #165DFF; /* 蓝色边框 */
+            z-index: 2;
+            position: relative;
+            left: 0;
+        }
+
+        /* 左侧预览卡片 - 调整位置确保露出右20% */
+        .carousel-item.prev {
+            transform: scale(0.8) translate(calc(-100% - 40px), 0) !important; /* 基于主卡片宽度计算位置 */
+            opacity: 0.6;
+            z-index: 1;
+            left: 0;
+        }
+        .carousel-item.prev::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 80%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+
+        /* 右侧预览卡片 - 基于主卡片宽度计算位置 */
+        .carousel-item.next {
+            transform: scale(0.8) translate(calc(100% + 40px), 0) !important;
+            opacity: 0.6;
+            z-index: 1;
+            left: 0;
+        }
+        .carousel-item.next::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80%;
+            height: 100%;
+            background: linear-gradient(to left, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+
+        /* 切换按钮样式 - 48px固定尺寸 */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #165DFF;
+            color: #165DFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .carousel-btn:hover {
+            background: #165DFF;
+            color: white;
+        }
+        .carousel-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: white;
+            color: #86909C;
+            border-color: #86909C;
+        }
+        .carousel-btn.prev-btn {
+            left: 20px; /* 调整位置，避免遮挡 */
+        }
+        .carousel-btn.next-btn {
+            right: 20px; /* 调整位置，避免遮挡 */
+        }
+
+        /* 走马灯导航点样式（核心修改） */
+        .carousel-dots {
+            position: absolute; /* 改为绝对定位，基于.carousel-container */
+            bottom: 20px; /* 距离容器底部20px，确保在卡片下方 */
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 5; /* 确保导航点在卡片之上显示 */
+        }
+        .carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #86909C;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .carousel-dot.active {
+            background: #165DFF;
+            width: 20px;
+            border-radius: 5px;
+        }
+
+        /* 直播链接小卡片样式 - 改为主蓝色 */
+        .live-card {
+            width: 60%;
+            margin: 0 auto 20px;
+            background: rgba(22, 93, 255, 0.05);
+            border: 1px solid #165DFF;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        /* 卡片内容滚动容器 - 确保标题和讲师介绍始终显示 */
+        .card-content-wrapper {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-scrollable {
+            flex: 1;
+            overflow-y: auto; /* 显示滚动条 */
+            padding-right: 4px;
         }
     </style>
 </head>
@@ -188,178 +372,38 @@
         <section id="courses" class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 bg-light/50 rounded-3xl my-8">
             <div class="max-w-4xl mx-auto">
                 <h2 class="text-2xl md:text-3xl font-bold mb-12 text-center fade-in">课程<span class="text-primary">动态</span></h2>
-                <div class="grid grid-cols-1 gap-8">
-                    <!-- 第3课 -->
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-md transition-all-300 fade-in delay-100 border-l-4 border-upcoming">
-                        <div class="flex justify-between items-start mb-6">
-                            <h3 class="text-xl font-semibold text-dark">1期班 第3课</h3>
-                            <span id="course2-tag" class="tag tag-upcoming">已结束</span>
-                        </div>
-                        
-                        <!-- 课程基本信息 -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">主题</h4>
-                                <p class="text-dark font-medium">Go学长的后端成长路线和互联网实习的真正感受</p>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">时间</h4>
-                                <p class="text-dark">2025年12月06日 20:00-22:00</p>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">课程回放</h4>
-                                <a href="https://meeting.tencent.com/crm/lR55nO7Jb2" target="_blank" class="inline-flex items-center text-primary hover:text-primary/80 transition-all-300">
-                                    <i class="fa fa-play-circle mr-2"></i>查看录制文件
-                                </a>
-                            </div>
-                        </div>
-                        <div class="border-t border-gray-100 pt-6 mb-8">
-                            <h4 class="text-sm font-medium text-muted mb-4">课程资料</h4>
-                            <div class="space-y-3">
-                                <a href="https://vcnchh9gehhv.feishu.cn/wiki/Yg9swq1OniJv9zkkMTkc1vnTnuh?from=from_copylink" class="resource-link flex items-center" target="_blank">
-                                    <i class="fa fa-file-word-o text-primary mt-1 mr-3 text-lg"></i>
-                                    <div>
-                                        <p class="text-dark font-medium text-sm">会议文档</p>
-                                        <p class="text-muted text-xs mt-1">厦信薪火第三课</p>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>                        
-                        <!-- 讲师介绍 -->
-                        <div class="border-t border-gray-100 pt-6">
-                            <h4 class="text-sm font-medium text-muted mb-4">讲师介绍</h4>
-                            <div class="flex items-center">
-                                <!-- 圆形QQ头像 -->
-                                <img src="https://q.qlogo.cn/headimg_dl?dst_uin=2182712990&spec=640&img_type=jpg" 
-                                     alt="Stellar" 
-                                     class="avatar-circle mr-4"
-                                     loading="lazy">
-                                <div>
-                                    <div class="flex items-center mb-1">
-                                        <span class="text-dark font-medium mr-2">Stellar</span>
-                                        <a href="https://qm.qq.com/q/ZTlZ5BRGMO" target="_blank" class="text-primary text-sm hover:underline">
-                                            <i class="fa fa-qq mr-1"></i>添加好友
-                                        </a>
-                                    </div>
-                                    <p class="text-muted text-sm">27届本科生，收获得物、Momenta等后端实习offer，大二转专业到人工智能，大三上已累计两段实习经历</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- 第2课 -->
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-md transition-all-300 fade-in delay-200">
-                        <div class="flex justify-between items-start mb-6">
-                            <h3 class="text-xl font-semibold text-dark">1期班 第2课</h3>
-                            <span id="course2-tag" class="tag tag-ended">已结束</span>
-                        </div>
-                        
-                        <!-- 课程基本信息 -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">主题</h4>
-                                <p class="text-dark font-medium">成为AI/云原生Infra工程师：我的理解与成长路径</p>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">时间</h4>
-                                <p class="text-dark">2025年11月29日 21:00-23:00</p>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">课程回放</h4>
-                                <a href="https://meeting.tencent.com/crm/KnVg06x74f" target="_blank" class="inline-flex items-center text-primary hover:text-primary/80 transition-all-300">
-                                    <i class="fa fa-play-circle mr-2"></i>查看录制文件
-                                </a>
-                            </div>
-                        </div>
-                        <div class="border-t border-gray-100 pt-6 mb-8">
-                            <h4 class="text-sm font-medium text-muted mb-4">课程资料</h4>
-                            <div class="space-y-3">
-                                <a href="https://ai.feishu.cn/wiki/H3t2wrK6xiI59JkAsdEcG7QKnJg" class="resource-link flex items-center" target="_blank">
-                                    <i class="fa fa-file-word-o text-primary mt-1 mr-3 text-lg"></i>
-                                    <div>
-                                        <p class="text-dark font-medium text-sm">课程文字稿</p>
-                                        <p class="text-muted text-xs mt-1">讲课前可在QA区留言</p>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                        <!-- 讲师介绍 -->
-                        <div class="border-t border-gray-100 pt-6">
-                            <h4 class="text-sm font-medium text-muted mb-4">讲师介绍</h4>
-                            <div class="flex items-center">
-                                <!-- 东方の曼倩的圆形QQ头像 -->
-                                <img src="https://q.qlogo.cn/headimg_dl?dst_uin=1940290745&spec=640&img_type=jpg" 
-                                     alt="东方の曼倩" 
-                                     class="avatar-circle mr-4"
-                                     loading="lazy">
-                                <div>
-                                    <div class="flex items-center mb-1">
-                                        <span class="text-dark font-medium mr-2">东方の曼倩</span>
-                                        <a href="https://qm.qq.com/q/QtQkaiwQ4q" target="_blank" class="text-primary text-sm hover:underline">
-                                            <i class="fa fa-qq mr-1"></i>添加好友
-                                        </a>
-                                    </div>
-                                    <p class="text-muted text-sm">23届本科生，前AI四小龙云原生Infra工程师，现开源社区AI Infra工程师</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                
+                <!-- 直播链接小卡片 - 改为主蓝色，调整样式 -->
+                <div class="live-card fade-in delay-100">
+                    <a href="https://meeting.tencent.com/p/8360063578" target="_blank" class="inline-flex items-center justify-center text-primary hover:text-primary/80 transition-all duration-300">
+                        <i class="fa fa-video-camera mr-3"></i> <!-- 增加图标边距 -->
+                        <span class="text-lg font-semibold">直播课堂入口</span>
+                    </a>
+                    <p class="text-sm text-muted mt-3 mb-0">会议号：836-006-3578</p>
+                </div>
 
-                    <!-- 第1课 -->
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-md transition-all-300 fade-in delay-200">
-                        <div class="flex justify-between items-start mb-6">
-                            <h3 class="text-xl font-semibold text-dark">1期班 第1课</h3>
-                            <span class="tag tag-ended">已结束</span>
+                <!-- 走马灯容器 -->
+                <div class="carousel-container fade-in delay-200">
+                    <!-- 左切换按钮 -->
+                    <button class="carousel-btn prev-btn" id="prevBtn">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    
+                    <!-- 右切换按钮 -->
+                    <button class="carousel-btn next-btn" id="nextBtn">
+                        <i class="fa fa-chevron-right"></i>
+                    </button>
+                    
+                    <!-- 卡片容器（动态渲染） -->
+                    <div class="carousel-wrapper">
+                        <div class="carousel-list" id="carouselList">
+                            <!-- 课程卡片将通过JS动态渲染 -->
                         </div>
-                        
-                        <!-- 课程基本信息 -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">主题</h4>
-                                <p class="text-dark font-medium">简历优化与实习投递策略</p>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">时间</h4>
-                                <p class="text-dark">2025年11月22日 14:00-16:00</p>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-medium text-muted mb-2">课程回放</h4>
-                                <a href="https://meeting.tencent.com/crm/l6MweQj92b" target="_blank" class="inline-flex items-center text-primary hover:text-primary/80 transition-all-300">
-                                    <i class="fa fa-play-circle mr-2"></i>查看录制文件
-                                </a>
-                            </div>
-                        </div>
-                        <div class="border-t border-gray-100 pt-6 mb-8">
-                            <h4 class="text-sm font-medium text-muted mb-4">课程资料</h4>
-                            <div class="space-y-3">
-                                <a href="https://lcngjgx3dgxy.feishu.cn/wiki/HENYwQapFiU9vzkbm0Cc7MfCndd" class="resource-link flex items-center" target="_blank">
-                                    <i class="fa fa-file-word-o text-primary mt-1 mr-3 text-lg"></i>
-                                    <div>
-                                        <p class="text-dark font-medium text-sm">课程中提及的资料</p>
-                                        <p class="text-muted text-xs mt-1">包括技术网站、求职软件、简历网站</p>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                        <!-- 讲师介绍 -->
-                        <div class="border-t border-gray-100 pt-6">
-                            <h4 class="text-sm font-medium text-muted mb-4">讲师介绍</h4>
-                            <div class="flex items-center">
-                                <!-- 念旧的圆形QQ头像 -->
-                                <img src="https://q.qlogo.cn/headimg_dl?dst_uin=3235467914&spec=640&img_type=jpg" 
-                                     alt="念旧" 
-                                     class="avatar-circle mr-4"
-                                     loading="lazy">
-                                <div>
-                                    <div class="flex items-center mb-1">
-                                        <span class="text-dark font-medium mr-2">念旧</span>
-                                        <a href="https://qm.qq.com/q/2ZFhArgrJS" target="_blank" class="text-primary text-sm hover:underline">
-                                            <i class="fa fa-qq mr-1"></i>添加好友
-                                        </a>
-                                    </div>
-                                    <p class="text-muted text-sm">27届本科生，收获网易、京东研发岗offer，自大二起拥有多段实习经历</p>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+                    
+                    <!-- 走马灯导航点（动态生成） -->
+                    <div class="carousel-dots" id="carouselDots">
+                        <!-- 导航点将通过JS动态渲染 -->
                     </div>
                 </div>
             </div>
@@ -425,30 +469,31 @@
                         </div>
                     </div>
 
-                    <div class="bg-primary/5 border border-primary/20 rounded-lg p-4">
+                    <div class="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-8">
                         <p class="text-dark font-medium mb-2">如果你愿意为学院发展添一份力，用自己的经验为学弟妹铺路，欢迎加入我们！</p>
                         <p class="text-muted text-sm">纯公益无报酬，但你的每一份付出都会被记录、被感谢～</p>
+                    </div>
+
+                    <!-- 联系我们的导航链接 - 居中对齐+调整边距 -->
+                    <div class="bg-light rounded-lg p-6 text-center"> <!-- 增加内边距，居中对齐 -->
+                        <h3 class="text-lg font-semibold mb-4 text-dark">如何报名成为讲师？</h3>
+                        <p class="text-muted mb-6 max-w-xl mx-auto">请联系项目负责人获取讲师报名表单，提交后我们会尽快与你沟通授课安排：</p> <!-- 限制宽度+居中 -->
+                        <a href="#contact" class="inline-flex items-center bg-primary hover:bg-primary/90 text-white font-medium px-6 py-3 rounded-md transition-all-300 mx-auto"> <!-- 居中+调整内边距 -->
+                            <i class="fa fa-phone mr-2"></i>
+                            <span>前往「联系我们」板块获取联系方式</span>
+                        </a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 联系我们 -->
+        <!-- 联系我们 - 重构排版：两个群在上，召集人在下横向排版 -->
         <section id="contact" class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div class="max-w-3xl mx-auto">
                 <h2 class="text-2xl md:text-3xl font-bold mb-8 fade-in">联系<span class="text-primary">我们</span></h2>
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8 fade-in delay-100">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                        <div class="flex flex-col items-center text-center p-4 bg-light rounded-lg">
-                            <div class="text-primary text-2xl mb-3">
-                                <i class="fa fa-user"></i>
-                            </div>
-                            <h3 class="text-sm font-semibold mb-2">召集人</h3>
-                            <p class="text-muted text-sm mb-2">24届院友 王宇翔</p>
-                            <a href="https://qm.qq.com/q/Xe1rtw8POU" target="_blank" class="text-primary text-sm hover:underline">
-                                <i class="fa fa-qq mr-1"></i>2214106974
-                            </a>
-                        </div>
+                    <!-- 两个群聊卡片 - 上半部分 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                         <div class="flex flex-col items-center text-center p-4 bg-light rounded-lg">
                             <div class="text-primary text-2xl mb-3">
                                 <i class="fa fa-users"></i>
@@ -470,7 +515,28 @@
                             </a>
                         </div>
                     </div>
-                    <div class="text-center text-muted text-sm">
+                    <div class="border-t border-gray-100 pt-6">
+                        <div class="flex items-center">
+                            <!-- 圆形QQ头像 -->
+                            <img src="https://q.qlogo.cn/headimg_dl?dst_uin=2214106974&spec=640&img_type=jpg" 
+                                 alt="Fliz" 
+                                 class="avatar-circle mr-4"
+                                 loading="lazy">
+                            <div>
+                                <div class="flex">
+                                    <h3 class="text-sm font-semibold mb-2">召集人</h3>
+                                </div>
+                                <div class="flex items-center mb-1">
+                                    <span class="text-dark font-medium mr-2">Fliz</span>
+                                    <a href="https://qm.qq.com/q/ZTlZ5BRGMO" target="_blank" class="text-primary text-sm hover:underline">
+                                        <i class="fa fa-qq mr-1"></i>添加好友
+                                    </a>
+                                </div>
+                                <p class="text-muted text-sm">24届本科生，厦转信交流群&厦信OFFER群创立者，现菊厂员工</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center text-muted text-sm mt-8 pt-6">
                         <p>课程链接及后续安排将在QQ群内发布，欢迎邀请有需要的同学一同加入～</p>
                         <p class="mt-2">让经验流动，让努力更有方向</p>
                     </div>
@@ -508,6 +574,173 @@
 
     <!-- JavaScript -->
     <script>
+        // ========== 课程数据（统一JSON格式） ==========
+        const courseData = [
+            {
+                index: 0,
+                title: "1期班 第3课",
+                status: "已结束",
+                theme: "Go学长的后端成长路线和互联网实习的真正感受",
+                time: "2025年12月06日 20:00-22:00",
+                playbackUrl: "https://meeting.tencent.com/crm/lR55nO7Jb2",
+                resources: [
+                    {
+                        icon: "fa-file-word-o",
+                        name: "会议文档",
+                        desc: "厦信薪火第三课",
+                        url: "https://vcnchh9gehhv.feishu.cn/wiki/Yg9swq1OniJv9zkkMTkc1vnTnuh?from=from_copylink"
+                    }
+                ],
+                lecturer: {
+                    avatar: "https://q.qlogo.cn/headimg_dl?dst_uin=2182712990&spec=640&img_type=jpg",
+                    name: "Stellar",
+                    qqUrl: "https://qm.qq.com/q/ZTlZ5BRGMO",
+                    desc: "27届本科生，收获得物、Momenta等后端实习offer，大二转专业到人工智能，大三上已累计两段实习经历"
+                }
+            },
+            {
+                index: 1,
+                title: "1期班 第2课",
+                status: "已结束",
+                theme: "成为AI/云原生Infra工程师：我的理解与成长路径",
+                time: "2025年11月29日 21:00-23:00",
+                playbackUrl: "https://meeting.tencent.com/crm/KnVg06x74f",
+                resources: [
+                    {
+                        icon: "fa-file-word-o",
+                        name: "课程文字稿",
+                        desc: "讲课前可在QA区留言",
+                        url: "https://ai.feishu.cn/wiki/H3t2wrK6xiI59JkAsdEcG7QKnJg"
+                    }
+                ],
+                lecturer: {
+                    avatar: "https://q.qlogo.cn/headimg_dl?dst_uin=1940290745&spec=640&img_type=jpg",
+                    name: "东方の曼倩",
+                    qqUrl: "https://qm.qq.com/q/QtQkaiwQ4q",
+                    desc: "23届本科生，前AI四小龙云原生Infra工程师，现开源社区AI Infra工程师"
+                }
+            },
+            {
+                index: 2,
+                title: "1期班 第1课",
+                status: "已结束",
+                theme: "简历优化与实习投递策略",
+                time: "2025年11月22日 14:00-16:00",
+                playbackUrl: "https://meeting.tencent.com/crm/l6MweQj92b",
+                resources: [
+                    {
+                        icon: "fa-file-word-o",
+                        name: "课程中提及的资料",
+                        desc: "包括技术网站、求职软件、简历网站",
+                        url: "https://lcngjgx3dgxy.feishu.cn/wiki/HENYwQapFiU9vzkbm0Cc7MfCndd"
+                    }
+                ],
+                lecturer: {
+                    avatar: "https://q.qlogo.cn/headimg_dl?dst_uin=3235467914&spec=640&img_type=jpg",
+                    name: "念旧",
+                    qqUrl: "https://qm.qq.com/q/2ZFhArgrJS",
+                    desc: "27届本科生，收获网易、京东研发岗offer，自大二起拥有多段实习经历"
+                }
+            }
+        ];
+
+        // ========== 渲染课程卡片 ==========
+        function renderCourseCards() {
+            const carouselList = document.getElementById('carouselList');
+            const carouselDots = document.getElementById('carouselDots');
+            
+            // 清空原有内容
+            carouselList.innerHTML = '';
+            carouselDots.innerHTML = '';
+            
+            // 渲染课程卡片
+            courseData.forEach((course, idx) => {
+                // 创建卡片元素
+                const cardItem = document.createElement('div');
+                cardItem.className = `carousel-item ${idx === 0 ? 'active' : ''}`;
+                cardItem.setAttribute('data-index', course.index);
+                
+                // 拼接资源列表HTML
+                let resourcesHtml = '';
+                course.resources.forEach(res => {
+                    resourcesHtml += `
+                        <a href="${res.url}" class="resource-link flex items-center" target="_blank">
+                            <i class="fa ${res.icon} text-primary mt-1 mr-3 text-lg"></i>
+                            <div>
+                                <p class="text-dark font-medium text-sm">${res.name}</p>
+                                <p class="text-muted text-xs mt-1">${res.desc}</p>
+                            </div>
+                        </a>
+                    `;
+                });
+                
+                // 卡片内容
+                cardItem.innerHTML = `
+                    <div class="bg-white h-full rounded-xl shadow-sm border-gray-100 p-6 md:p-8 hover:shadow-md transition-all-300 card-content-wrapper">
+                        <!-- 课程标题 - 始终显示 -->
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-xl font-semibold text-dark">${course.title}</h3>
+                            <span class="tag tag-${course.status === '已结束' ? 'ended' : 'upcoming'}">${course.status}</span>
+                        </div>
+                        
+                        <!-- 课程基本信息 - 可滚动 -->
+                        <div class="card-scrollable">
+                            <div class="grid grid-cols-1 gap-6 mb-8">
+                                <div>
+                                    <h4 class="text-sm font-medium text-muted mb-2">主题</h4>
+                                    <p class="text-dark font-medium">${course.theme}</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-medium text-muted mb-2">时间</h4>
+                                    <p class="text-dark">${course.time}</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-medium text-muted mb-2">课程回放</h4>
+                                    <a href="${course.playbackUrl}" target="_blank" class="inline-flex items-center text-primary hover:text-primary/80 transition-all-300">
+                                        <i class="fa fa-play-circle mr-2"></i>查看录制文件
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="border-t border-gray-100 pt-6 mb-8">
+                                <h4 class="text-sm font-medium text-muted mb-4">课程资料</h4>
+                                <div class="space-y-3">
+                                    ${resourcesHtml}
+                                </div>
+                            </div>                        
+                        </div>
+
+                        <!-- 讲师介绍 - 始终显示 -->
+                        <div class="border-t border-gray-100 pt-6 mt-auto">
+                            <h4 class="text-sm font-medium text-muted mb-4">讲师介绍</h4>
+                            <div class="flex items-center">
+                                <img src="${course.lecturer.avatar}" 
+                                     alt="${course.lecturer.name}" 
+                                     class="avatar-circle mr-4"
+                                     loading="lazy">
+                                <div>
+                                    <div class="flex items-center mb-1">
+                                        <span class="text-dark font-medium mr-2">${course.lecturer.name}</span>
+                                        <a href="${course.lecturer.qqUrl}" target="_blank" class="text-primary text-sm hover:underline">
+                                            <i class="fa fa-qq mr-1"></i>添加好友
+                                        </a>
+                                    </div>
+                                    <p class="text-muted text-sm">${course.lecturer.desc}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                carouselList.appendChild(cardItem);
+                
+                // 渲染导航点
+                const dot = document.createElement('div');
+                dot.className = `carousel-dot ${idx === 0 ? 'active' : ''}`;
+                dot.setAttribute('data-index', course.index);
+                carouselDots.appendChild(dot);
+            });
+        }
+
         // 移动端菜单切换
         const menuToggle = document.getElementById('menu-toggle');
         const mobileMenu = document.getElementById('mobile-menu');
@@ -558,6 +791,9 @@
         
         // 页面加载完成后的动画
         document.addEventListener('DOMContentLoaded', () => {
+            // 先渲染课程卡片
+            renderCourseCards();
+            
             // 为所有带fade-in类的元素添加初始状态
             const fadeElements = document.querySelectorAll('.fade-in');
             fadeElements.forEach(el => {
@@ -570,8 +806,124 @@
                     el.style.animationPlayState = 'running';
                 });
             }, 100);
+
+            // 走马灯核心逻辑 - 修复隐藏卡片恢复显示bug
+            const carouselList = document.getElementById('carouselList');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const carouselDots = document.getElementById('carouselDots').querySelectorAll('.carousel-dot');
+            const carouselItems = document.querySelectorAll('.carousel-item');
+            const totalItems = carouselItems.length;
+            let currentIndex = 0;
+
+            // 计算所有卡片的最大高度并统一设置
+            const setUniformCardHeight = () => {
+                let maxHeight = 0;
+                // 先显示所有卡片才能计算高度
+                carouselItems.forEach(item => {
+                    item.style.opacity = '1';
+                    item.style.display = 'block';
+                    maxHeight = Math.max(maxHeight, item.offsetHeight);
+                });
+                // 设置统一高度（优先用视口80%，如果最大高度更大则用最大高度）
+                const targetHeight = Math.max(maxHeight, window.innerHeight * 0.8);
+                carouselItems.forEach(item => {
+                    item.style.height = `${targetHeight}px`;
+                });
+                // 恢复初始状态
+                updateCarousel();
+            };
+
+            // 更新走马灯状态 - 修复隐藏卡片恢复逻辑
+            const updateCarousel = () => {
+                // 更新按钮禁用状态（不循环）
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === totalItems - 1;
+
+                // 获取主卡片宽度用于计算位置
+                const activeCardWidth = carouselItems[currentIndex]?.offsetWidth || 0;
+                
+                // 重置所有卡片样式（关键：先恢复所有卡片的显示状态）
+                carouselItems.forEach((item, index) => {
+                    item.classList.remove('active', 'prev', 'next');
+                    item.style.opacity = '0.8'; // 恢复基础透明度
+                    item.style.pointerEvents = 'none'; // 恢复基础交互状态
+                    item.style.display = 'block'; // 确保显示
+                    item.style.transform = 'scale(0.8)'; // 重置缩放
+                });
+
+                // 单独处理当前激活卡片
+                carouselItems[currentIndex].classList.add('active');
+                carouselItems[currentIndex].style.transform = 'scale(1) translate(0, 0)';
+                carouselItems[currentIndex].style.opacity = '1';
+                carouselItems[currentIndex].style.pointerEvents = 'auto';
+
+                // 处理左侧预览卡片（如果存在）
+                if (currentIndex > 0) {
+                    const prevIndex = currentIndex - 1;
+                    carouselItems[prevIndex].classList.add('prev');
+                    carouselItems[prevIndex].style.transform = `scale(0.8) translate(calc(-${activeCardWidth}px - 40px), 0)`;
+                    carouselItems[prevIndex].style.opacity = '0.6';
+                }
+
+                // 处理右侧预览卡片（如果存在）
+                if (currentIndex < totalItems - 1) {
+                    const nextIndex = currentIndex + 1;
+                    carouselItems[nextIndex].classList.add('next');
+                    carouselItems[nextIndex].style.transform = `scale(0.8) translate(calc(${activeCardWidth}px + 40px), 0)`;
+                    carouselItems[nextIndex].style.opacity = '0.6';
+                }
+
+                // 隐藏非相邻卡片（仅保留当前+左右预览）
+                carouselItems.forEach((item, index) => {
+                    if (index !== currentIndex && index !== currentIndex - 1 && index !== currentIndex + 1) {
+                        item.style.opacity = '0';
+                        item.style.pointerEvents = 'none';
+                    }
+                });
+
+                // 更新导航点
+                carouselDots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === currentIndex);
+                });
+
+                // 调整列表整体位置，确保active卡片居中
+                carouselList.style.transform = `translate(-50%, -50%) translateX(-${currentIndex * (activeCardWidth + 20)}px)`;
+            };
+
+            // 左切换
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    updateCarousel();
+                }
+            });
+
+            // 右切换
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < totalItems - 1) {
+                    currentIndex++;
+                    updateCarousel();
+                }
+            });
+
+            // 导航点切换
+            carouselDots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    currentIndex = index;
+                    updateCarousel();
+                });
+            });
+
+            // 初始化：先设置统一高度，再更新走马灯
+            setTimeout(setUniformCardHeight, 100); // 延迟确保DOM加载完成
+            
+            // 窗口大小变化时重新计算高度和位置
+            window.addEventListener('resize', () => {
+                setUniformCardHeight();
+                updateCarousel();
+            });
         });
-        
     </script>
 </body>
 </html>
